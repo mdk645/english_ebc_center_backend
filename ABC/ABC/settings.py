@@ -123,7 +123,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'ABC.urls'
 
 CORS_ALLOWED_ORIGINS = [
-    # "https://frontend-ebc-projet.vercel.app",
+
     "https://www.englishbasicscenter.com",
     "https://englishbasicscenter.com"
     
