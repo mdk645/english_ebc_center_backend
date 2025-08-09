@@ -34,7 +34,8 @@ SECRET_KEY = 'django-insecure-0^ae(=ab5(*#6w^+1+7=losp%0d%z1f&n2myrq5#=8*==s3uv5
 DEBUG = False
 
 ALLOWED_HOSTS = [
-    'backendebc-production.up.railway.app'
+    # 'backendebc-production.up.railway.app'
+    'bakendrepo-production.up.railway.app'
 ]
 
 APPEND_SLASH = False
@@ -124,7 +125,8 @@ ROOT_URLCONF = 'ABC.urls'
 CORS_ALLOWED_ORIGINS = [
     # "https://frontend-ebc-projet.vercel.app",
     "https://www.englishbasicscenter.com",
-    "https://englishbasicscenter.com",
+    "https://englishbasicscenter.com"
+    
     
 
 ]
