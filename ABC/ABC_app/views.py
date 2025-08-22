@@ -9041,7 +9041,7 @@ def get_years_seasson_count_seasson(request):
 
 
 @api_view(['GET'])
-@authentication_classes([JWTAuthentication])
+# @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
 def get_seasons_by_year(request , year):
      results = (

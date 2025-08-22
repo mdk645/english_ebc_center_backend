@@ -32,6 +32,7 @@ SECRET_KEY = 'django-insecure-0^ae(=ab5(*#6w^+1+7=losp%0d%z1f&n2myrq5#=8*==s3uv5
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
+# DEBUG=True
 
 ALLOWED_HOSTS = [
     # 'backendebc-production.up.railway.app'
@@ -123,7 +124,6 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'ABC.urls'
 
 CORS_ALLOWED_ORIGINS = [
-
     "https://www.englishbasicscenter.com",
     "https://englishbasicscenter.com"
     
