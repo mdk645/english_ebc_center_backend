@@ -3938,7 +3938,8 @@ def DetailsInscrireInBranchView(request , name , session):
                duplicate=set()
                for i in range(len(getEtdsInscrireJours)):
                   paiememtDate=Paiement.objects.filter(seasson=seasson.id ,idInscrire=getEtdsInscrireJours[i].idcodeInscrire.id , date=getEtdsInscrireJours[i].date)
-                  print(paiememtDate[0].prix)
+                #   print(paiememtDate[0].prix)
+                  prix = paiememtDate.first().prix if paiememtDate else 0
                   if getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch not in duplicate:
                         a= {
                             'branch':getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch,
@@ -3947,7 +3948,7 @@ def DetailsInscrireInBranchView(request , name , session):
                                 {
                                     'date':getEtdsInscrireJours[i].date,
                                     'nbreInscrire':1,
-                                    'prxiTotal':paiememtDate[0].prix,
+                                    'prxiTotal':prix # paiememtDate[0].prix
                                 }
                             ],
                         }
@@ -3961,7 +3962,7 @@ def DetailsInscrireInBranchView(request , name , session):
                                 for j in  entry['dateNbreIns'] :
                                     if j['date'] == getEtdsInscrireJours[i].date :
                                             j['nbreInscrire'] +=1
-                                            j['prxiTotal']+=paiememtDate[0].prix
+                                            j['prxiTotal']+= prix # paiementDate[0].prix
                                             existDeja=True
                                             break
                                 if existDeja == False:
@@ -3969,7 +3970,7 @@ def DetailsInscrireInBranchView(request , name , session):
                                             {
                                             'date':getEtdsInscrireJours[i].date,
                                             'nbreInscrire':1 ,
-                                             'prxiTotal':paiememtDate[0].prix
+                                             'prxiTotal': prix # paiementDate[0].prix
 
                                 }
                                     ) 
