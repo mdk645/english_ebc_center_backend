@@ -35,7 +35,7 @@ DEBUG = False
 # DEBUG=True
 
 ALLOWED_HOSTS = [
-    # 'backendebc-production.up.railway.app'
+    
     'bakendrepo-production.up.railway.app'
 ]
 

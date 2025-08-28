@@ -3923,61 +3923,123 @@ def allBranchView(request, session , branch):
 
         return Response({'data': results}, status=status.HTTP_200_OK)
 
-@api_view(['GET'])   
+# @api_view(['GET'])   
+# @authentication_classes([JWTAuthentication])
+# @permission_classes([IsAuthenticated])
+# def DetailsInscrireInBranchView(request , name , session):
+#      if request.method == 'GET':
+#           if name:
+#                seasson=Seasson.objects.filter(name=session).first()
+#                if not seasson:
+#                     return Response({'data':'No Session Ouvert'})
+#                getEtdsInscrireJours=LanguageLevelSeassonEtudiant.objects.filter(seasson=seasson.id ,idcodeInscrire__branch__nameBranch=name )
+#                print(getEtdsInscrireJours)
+#                results=[]
+#                duplicate=set()
+#                for i in range(len(getEtdsInscrireJours)):
+#                   paiememtDate=Paiement.objects.filter(seasson=seasson.id ,idInscrire=getEtdsInscrireJours[i].idcodeInscrire.id , date=getEtdsInscrireJours[i].date)
+#                 #   print(paiememtDate[0].prix)
+#                   prix = paiememtDate.first().prix if paiememtDate else 0
+#                   if getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch not in duplicate:
+#                         a= {
+#                             'branch':getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch,
+                            
+#                             'dateNbreIns':[
+#                                 {
+#                                     'date':getEtdsInscrireJours[i].date,
+#                                     'nbreInscrire':1,
+#                                     'prxiTotal':prix # paiememtDate[0].prix
+#                                 }
+#                             ],
+#                         }
+#                         results.append(a)
+#                         duplicate.add((getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch))
+#                   else :
+
+#                         for entry in results :
+#                             if entry['branch'] == getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch  :
+#                                 existDeja=False
+#                                 for j in  entry['dateNbreIns'] :
+#                                     if j['date'] == getEtdsInscrireJours[i].date :
+#                                             j['nbreInscrire'] +=1
+#                                             j['prxiTotal']+= prix # paiementDate[0].prix
+#                                             existDeja=True
+#                                             break
+#                                 if existDeja == False:
+#                                     entry['dateNbreIns'].append(
+#                                             {
+#                                             'date':getEtdsInscrireJours[i].date,
+#                                             'nbreInscrire':1 ,
+#                                              'prxiTotal': prix # paiementDate[0].prix
+
+#                                 }
+#                                     ) 
+
+#                return Response({
+#                     'data':results
+#                 })
+
+
+@api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
-def DetailsInscrireInBranchView(request , name , session):
-     if request.method == 'GET':
-          if name:
-               seasson=Seasson.objects.filter(name=session).first()
-               if not seasson:
-                    return Response({'data':'No Session Ouvert'})
-               getEtdsInscrireJours=LanguageLevelSeassonEtudiant.objects.filter(seasson=seasson.id ,idcodeInscrire__branch__nameBranch=name )
-               print(getEtdsInscrireJours)
-               results=[]
-               duplicate=set()
-               for i in range(len(getEtdsInscrireJours)):
-                  paiememtDate=Paiement.objects.filter(seasson=seasson.id ,idInscrire=getEtdsInscrireJours[i].idcodeInscrire.id , date=getEtdsInscrireJours[i].date)
-                #   print(paiememtDate[0].prix)
-                  prix = paiememtDate.first().prix if paiememtDate else 0
-                  if getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch not in duplicate:
-                        a= {
-                            'branch':getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch,
-                            
-                            'dateNbreIns':[
-                                {
-                                    'date':getEtdsInscrireJours[i].date,
-                                    'nbreInscrire':1,
-                                    'prxiTotal':prix # paiememtDate[0].prix
-                                }
-                            ],
-                        }
-                        results.append(a)
-                        duplicate.add((getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch))
-                  else :
+def DetailsInscrireInBranchView(request, name, session):
+    if request.method == 'GET':
+        if not name:
+            return Response({'error': 'Branch name is required'}, status=400)
 
-                        for entry in results :
-                            if entry['branch'] == getEtdsInscrireJours[i].idcodeInscrire.branch.nameBranch  :
-                                existDeja=False
-                                for j in  entry['dateNbreIns'] :
-                                    if j['date'] == getEtdsInscrireJours[i].date :
-                                            j['nbreInscrire'] +=1
-                                            j['prxiTotal']+= prix # paiementDate[0].prix
-                                            existDeja=True
-                                            break
-                                if existDeja == False:
-                                    entry['dateNbreIns'].append(
-                                            {
-                                            'date':getEtdsInscrireJours[i].date,
-                                            'nbreInscrire':1 ,
-                                             'prxiTotal': prix # paiementDate[0].prix
+        seasson = Seasson.objects.filter(name=session).first()
+        if not seasson:
+            return Response({'data': 'No Session Ouvert'}, status=404)
 
-                                }
-                                    ) 
+        inscriptions = LanguageLevelSeassonEtudiant.objects.filter(
+            seasson=seasson.id,
+            idcodeInscrire__branch__nameBranch=name
+        )
+        totalPrix=0
 
-               return Response({
-                    'data':results
+        results = {}
+
+        for etudiant in inscriptions:
+            branch = etudiant.idcodeInscrire.branch.nameBranch
+            date = etudiant.date
+
+            # Vérifier le paiement
+            paiement_sum = Paiement.objects.filter(
+                seasson=seasson.id,
+                idInscrire=etudiant.idcodeInscrire.id
+             ).aggregate(total=Sum('prix'))['total'] or 0
+
+            prix = paiement_sum
+            totalPrix += prix
+
+
+            # prix = paiement.prix if paiement else 0
+            # totalPrix += prix
+
+            # Si la branche n'existe pas encore
+            if branch not in results:
+                results[branch] = {
+                    'branch': branch,
+                    'dateNbreIns': []
+                }
+
+            # Vérifier si la date existe déjà dans dateNbreIns
+            date_entry = next((item for item in results[branch]['dateNbreIns'] if item['date'] == date), None)
+
+            if date_entry:
+                date_entry['nbreInscrire'] += 1
+                date_entry['prxiTotal'] += prix
+            else:
+                results[branch]['dateNbreIns'].append({
+                    'date': date,
+                    'nbreInscrire': 1,
+                    'prxiTotal': prix
                 })
+
+        print(totalPrix)
+        return Response({'data': list(results.values())})
+
                
 
 @api_view(['GET'])
