@@ -42,27 +42,6 @@ ALLOWED_HOSTS = [
 APPEND_SLASH = False
 
 AUTH_USER_MODEL = 'ABC_app.CustomUser'
-# Application definition
-
-
-
-
-# CLOUDINARY_CLOUD_NAME = os.getenv('CLOUDINARY_CLOUD_NAME')
-# CLOUDINARY_API_KEY = os.getenv('CLOUDINARY_API_KEY')
-# CLOUDINARY_API_SECRET = os.getenv('CLOUDINARY_API_SECRET')
-
-
-
-# import cloudinary
-
-
-
-# cloudinary.config( 
-#   cloud_name = os.getenv('CLOUDINARY_CLOUD_NAME'), 
-#   api_key = os.getenv('CLOUDINARY_API_KEY'), 
-#   api_secret = os.getenv('CLOUDINARY_API_SECRET'),
-#   secure = True
-# )
 
 
 
@@ -78,11 +57,9 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
-    # 'cloudinary',
-    # 'cloudinary_storage',
+    
 ]
 
-# DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 
 REST_FRAMEWORK = {
@@ -91,17 +68,10 @@ REST_FRAMEWORK = {
     ),
 }
 
-# SIMPLE_JWT = {
-#     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),  # Token valide 24h
-#     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),  # Token de rafraîchissement valable 7 jours
-#     'ROTATE_REFRESH_TOKENS': True,
-#     'BLACKLIST_AFTER_ROTATION': True,
-#     'AUTH_HEADER_TYPES': ('Bearer',),
-# }
 
 
-# settings.py
-# settings.py (Django)
+
+
 SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
@@ -161,29 +131,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'ABC.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
 
-# DATABASES = {
-#      'default': {
-#         'ENGINE': 'django.db.backends.mysql',  # Moteur pour MySQL
-#         'NAME': 'ABC',  # Remplacez par le nom de votre base de données
-#         'USER': 'root',  # Remplacez par votre nom d'utilisateur MySQL
-#         'PASSWORD': '',  # Remplacez par votre mot de passe MySQL
-#         'HOST': 'localhost',  # L'hôte, généralement localhost si MySQL est installé localement
-#         'PORT': '3306',  # Le port MySQL par défaut
-#           'OPTIONS': {
-#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-#         },
-#     }
-# }
 
 DATABASES = {
     'default': {
@@ -203,8 +152,7 @@ DATABASES = {
 
 
 
-# Password validation
-# https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -222,8 +170,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
-# https://docs.djangoproject.com/en/5.1/topics/i18n/
+
 
 LANGUAGE_CODE = 'en-us'
 
@@ -234,13 +181,11 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
+
 
 STATIC_URL = 'static/'
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
+
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

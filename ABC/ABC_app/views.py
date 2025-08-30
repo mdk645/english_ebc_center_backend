@@ -8595,13 +8595,13 @@ def handelUpdateDetailsStudent(request):
             # 7. Mise à jour du niveau de langue
             print("Mise à jour du niveau...")
             level = LanguageLevelSeassonEtudiant.objects.filter(
-                idcodeInscrire__id=request.data.get('idInsrire'),
+                # idcodeInscrire__id=request.data.get('idInsrire'),
                 id=request.data.get('idLevelInscrire')
             ).first()
 
             if not level:
                 raise serializers.ValidationError('Niveau ou inscription non trouvé')
-
+            
             classLanguage = level.classOflearning.level.language.name
             verifyLanguageNewClass = Classes.objects.filter(
                 code_class=request.data.get('classOflearning'),
