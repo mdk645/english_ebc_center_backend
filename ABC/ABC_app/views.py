@@ -8379,7 +8379,7 @@ def studentDetail(request , pk , code , session , language):
           codeInscrire=InscrireEtudiantLanguage.objects.filter(language=language , branch=request.user.branch , code=code , etudiant=std.id).first()
           if not codeInscrire :
                return  Response({'data':'etudiant est na trouver inscrire ou erreur est produit lors de recherche '} , status=status.HTTP_404_NOT_FOUND)
-          classes=LanguageLevelSeassonEtudiant.objects.filter(idcodeInscrire=codeInscrire.id )
+          classes=LanguageLevelSeassonEtudiant.objects.filter(idcodeInscrire=codeInscrire.id  ,  seasson=session)
           print(classes)
           serializers=serializersStdDetailAc(classes , many=True)
           return Response(serializers.data)
