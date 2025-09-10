@@ -11,6 +11,15 @@ class EtudiantSerializer(serializers.ModelSerializer):
 
 
 
+class EtudiantGenererListAbsSerializer(serializers.ModelSerializer):
+    id=serializers.CharField(source='idcodeInscrire.code')
+    firstName=serializers.CharField(source='idcodeInscrire.etudiant.firstName')
+    username=serializers.CharField(source='idcodeInscrire.etudiant.username')
+    class Meta:
+        model=LanguageLevelSeassonEtudiant
+        fields=['firstName','username','id']
+
+
 from rest_framework import serializers
 from .models import InscrireEtudiantLanguage, Etudiant, Language
 

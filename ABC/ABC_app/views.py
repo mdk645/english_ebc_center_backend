@@ -7037,8 +7037,8 @@ def generate_student_list(request):
             seasson=active_season
         ).select_related('idcodeInscrire__etudiant')
         
-        students = [record.idcodeInscrire.etudiant for record in student_records]
-        student_serializer = EtudiantSerializer(students, many=True)
+        # students = [record.idcodeInscrire.etudiant for record in student_records]
+        student_serializer = EtudiantGenererListAbsSerializer(student_records, many=True)
         
         date_list = []
         current_date = start_date
