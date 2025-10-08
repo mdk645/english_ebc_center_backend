@@ -2864,7 +2864,46 @@ def getTeacher(request):
         
         return paginator.get_paginated_response(teacherSerializer.data)
 
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated, IsScolariteUserRole])
+def getTeacherWithOutPagination(request):
+    if request.method == 'GET':
+        # Récupération des paramètres de requête
+        search = request.GET.get('search', '')
+        branch_filter = request.GET.get('branch', '')
+        status_filter = request.GET.get('status', '')
+        
+        # Filtre de base par branche de l'utilisateur
+        user_branch = request.user.branch
+        getTeacherFromBranch = TeacherBranch.objects.filter(branchName=user_branch).values_list('teacherId', flat=True)
+        
+        # Construction de la requête de base
+        teachers = Teacher.objects.filter(id__in=getTeacherFromBranch)
+        
+        # Application des filtres supplémentaires
+        if search:
+            teachers = teachers.filter(
+                Q(fullname__icontains=search) | 
+                Q(email__icontains=search) |
+                Q(phone__icontains=search)
+            )
+        
+        if branch_filter:
+            teachers = teachers.filter(teacherbranch__branchName=branch_filter)
+        
+        if status_filter:
+            teachers = teachers.filter(status=status_filter)
+        
+        # Pagination
+        # paginator = CustomPagination()
+        # paginated_teachers = paginator.paginate_queryset(teachers, request)
+        
+        # Sérialisation
 
+        teacherSerializer = TeacherAddSerializer(teachers, many=True)
+        print(teacherSerializer.data)
+        return Response(teacherSerializer.data)
 
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])

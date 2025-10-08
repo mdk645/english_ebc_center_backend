@@ -31,15 +31,17 @@ load_dotenv(dotenv_path=BASE_DIR / '.env')
 SECRET_KEY = 'django-insecure-0^ae(=ab5(*#6w^+1+7=losp%0d%z1f&n2myrq5#=8*==s3uv5'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
-# DEBUG=True
+# DEBUG = False
+DEBUG=True
 
 ALLOWED_HOSTS = [
-    
+       
     'bakendrepo-production.up.railway.app'
 ]
 
-APPEND_SLASH = False
+
+
+APPEND_SLASH = False 
 
 AUTH_USER_MODEL = 'ABC_app.CustomUser'
 
@@ -94,12 +96,14 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'ABC.urls'
 
 CORS_ALLOWED_ORIGINS = [
+    # 'http://localhost:5173',
     "https://www.englishbasicscenter.com",
     "https://englishbasicscenter.com"
     
     
 
 ]
+# CORS_ALLOW_ALL_ORIGINS = True  # à utiliser seulement en dev, jamais en prod !!! 
 
 CORS_ALLOW_CREDENTIALS = True
 

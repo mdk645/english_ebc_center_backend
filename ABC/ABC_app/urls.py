@@ -38,6 +38,7 @@ path('addStudentInThisBranch/', views.addEtdOnBranchdView),
 
  path('addTeacher/' , views.addTeacher),
     path('getTeacher/' , views.getTeacher),
+    path('getTeacherWithOutPagination/' , views.getTeacherWithOutPagination),
      path('getTeachers/' , views.getTeachers),
     
     path('assign_subjects_to_teacher/' , views.assign_subjects_to_teacher),
