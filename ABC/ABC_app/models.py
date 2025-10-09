@@ -70,6 +70,7 @@ class Seasson(models.Model):
     date_debut = models.DateField()
     date_fin = models.DateField()
     status = models.BooleanField(default=True)
+    etat=models.BooleanField(default=True)
     branch=models.ForeignKey('Branch', on_delete=models.CASCADE)
     annee = models.PositiveIntegerField(
         editable=False

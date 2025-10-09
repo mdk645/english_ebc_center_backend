@@ -36,7 +36,7 @@ DEBUG=True
 
 ALLOWED_HOSTS = [
        
-    'bakendrepo-production.up.railway.app'
+    # 'bakendrepo-production.up.railway.app'
 ]
 
 
@@ -96,14 +96,14 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'ABC.urls'
 
 CORS_ALLOWED_ORIGINS = [
-    # 'http://localhost:5173',
-    "https://www.englishbasicscenter.com",
-    "https://englishbasicscenter.com"
+    'http://localhost:5173',
+    # "https://www.englishbasicscenter.com",
+    # "https://englishbasicscenter.com"
     
     
 
 ]
-# CORS_ALLOW_ALL_ORIGINS = True  # à utiliser seulement en dev, jamais en prod !!! 
+CORS_ALLOW_ALL_ORIGINS = True  # à utiliser seulement en dev, jamais en prod !!! 
 
 CORS_ALLOW_CREDENTIALS = True
 

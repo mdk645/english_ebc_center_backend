@@ -338,6 +338,7 @@ class ClassDetalisSerializer(serializers.ModelSerializer):
     class Meta:
         model=Classes
         fields=['id','code_class' , 'branch']
+
 class serializerClasses(serializers.ModelSerializer):
     level=serializers.CharField(source='level.name')
     language=serializers.CharField(source='level.language.name')
@@ -687,9 +688,10 @@ class TeacherMatiereClassLevelMoyenneValidateSerializer(serializers.ModelSeriali
 
 class TeacherMatiereClassLevelMoyenneValidateSerializerGet(serializers.ModelSerializer):
     codeClass=serializers.CharField(source='classOflearning.code_class')
+    branch=serializers.CharField(source='classOflearning.departement.branch.nameBranch')
     class Meta:
         model = TeacherMatiereClassLevelMoyenneValidate
-        fields = ['id' , 'classOflearning' ,'codeClass','matiere', 'moyennValidate']     
+        fields = ['id' , 'classOflearning' ,'codeClass','matiere', 'moyennValidate' , 'branch']     
 
 class LevelMatiereSerializer(serializers.ModelSerializer):
     class Meta:

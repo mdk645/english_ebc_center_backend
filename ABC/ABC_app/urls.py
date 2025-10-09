@@ -10,55 +10,86 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 
 urlpatterns = [
-   
-    path('verifyAvantPaiementAavantAjouter/', views.verifyAvantPaiementAavantAjouter ),
-path('getLastNumberCode/<langue>/', views.getLastNumberCode),
-# path('creeTicket/', views.creeTicketView),
- path('addTime/', views.addTimeView),
-    path('addClass/', views.addClassView),
-     path('checkSessionOuverte/', views.checkSessionOuverte),
-    
 
+path('verifyAvantPaiementAavantAjouter/', views.verifyAvantPaiementAavantAjouter ),
+
+# ce qui concerne les inscription des etudiants
+path('getLastNumberCode/<langue>/', views.getLastNumberCode),
+path('registerStudentWithTicket/<int:sessionId>/', views.registerStudentWithTicket),
+path('completeInscription/<int:sessionId>/', views.completeInscription),
+path('addStudentInThisBranch/<int:sessionId>/', views.addEtdOnBranchdView),
+
+
+path('generate_student_list/<int:sessionId>/' , views.generate_student_list),
+
+
+ path('histroyAbscentEtudiant/<code>/<language>/<int:sessionId>/',views.histroyAbscentEtudiant ),
+     path('histroyAbscentEtudiant/<code>/<language>/<session>/',views.histroyAbscentEtudiantSession ),
+     
+
+
+
+
+path('addTime/', views.addTimeView),
+path('addClass/', views.addClassView),
 path('listClass/', views.listClassView),
 path('getClassView/', views.getClassView),
-
+path('getClassSessionView/<int:sessionid>/', views.getClassSessionView),
 path('getClassLevel/<level>/', views.getClassLevel),
-
  path('gereClass/<codeclass>/', views.editClassView),
 path('time/', views.timeView),
 path('gettimeView/', views.gettimeView),
 
 path('detailsTime/<int:pk>/' , views.detailsTimeView),
-   path('registerStudentWithTicket/', views.registerStudentWithTicket),
-   path('completeInscription/', views.completeInscription),
-  
-path('addStudentInThisBranch/', views.addEtdOnBranchdView),
+
+
+
+path('checkSessionOuverte/', views.checkSessionOuverte),
+    
+
+
+
+
  path('creeComptTeacher/', views.AjouteTeacher),
-     path('affecterClassAuTeacher/', views.affecterClassAuTeacher),
+
+  path('affecterClassAuTeacher/', views.affecterClassAuTeacher),
 
  path('addTeacher/' , views.addTeacher),
+
     path('getTeacher/' , views.getTeacher),
+
     path('getTeacherWithOutPagination/' , views.getTeacherWithOutPagination),
+
      path('getTeachers/' , views.getTeachers),
     
     path('assign_subjects_to_teacher/' , views.assign_subjects_to_teacher),
+
     path('teacher_subjects/' , views.teacher_subjects),
+
     path('teacher_subjects/<int:pk>/' , views.teacher_subjectsDelte),
+
     path('makeTeacherinOntherBranch/' , views.makeTeacherinOntherBranch),
-     path('histroyAbscentEtudiant/<code>/<language>/',views.histroyAbscentEtudiant ),
-     path('histroyAbscentEtudiant/<code>/<language>/<session>/',views.histroyAbscentEtudiantSession ),
-     
- path('addPresenceTeacher/',views.addPresenceTeacherView ) ,
-  path('getPresenceTeacher/<search>/' , views.getPresenceTeacher),
+ path('addPresenceTeacher/<sessionid>/',views.addPresenceTeacherView ) ,
+ path('getPresenceTeacher/<search>/<sessionid>/' , views.getPresenceTeacher),
+path('ajouterMatierEnseignat/' , views.ajouterMatierEnseignat),
+path('getMatiereFromTeacher/' , views.getMatiereFromTeacher),
+
+path('matieresClases/<classes>/' , views.matieresClases),  #je laise jusqua une autre jour
+
+path('retirerClassTeacher/' , views.retirerClassTeacher),
+
+path('retiererCompteTeacher/' , views.retiererCompteTeacher),
+path('getClassesFromTeacherInBrannch/<teacher>/' , views.getClassesFromTeacherInBrannch),
+
+path('getMatierePourLevelClassPreTeacherBranch/<code>/' , views.getMatierePourLevelClassPreTeacherBranch),
+
+path('getMatiereFromTeacherLevelClassPreTeacherBranch/<code>/<name>/' , views.getMatiereFromTeacherLevelClassPreTeacherBranch),
+ 
+ 
 
 path('creelanguage/' , views.creeLanguageView),
-# path('creeMatirer/' , views.creeMatireView) ,
 path('creeMatirer/' , views.creeMatireView) ,
 path('departementBranch/' , views.departementBranchView) ,
-
-path('ajouterMatierEnseignat/' , views.ajouterMatierEnseignat),
-
-path('getMatiereFromTeacher/' , views.getMatiereFromTeacher),
 
 
 
@@ -73,20 +104,14 @@ path('getmatieresWithoutPaginationView/' , views.getmatieresWithoutPaginationVie
 
 
 path('getLanguages/' , views.getLanguages),
-path('generate_student_list/' , views.generate_student_list),
-
-path('matieresClases/<classes>/' , views.matieresClases),  #je laise jusqua une autre jour
-
-path('retirerClassTeacher/' , views.retirerClassTeacher),
-
-path('retiererCompteTeacher/' , views.retiererCompteTeacher),
-
-path('getClassesFromTeacherInBrannch/<teacher>/' , views.getClassesFromTeacherInBrannch),
-# path('getMatiereFromLevelClassPreTeacherBranch/<code>/' , views.getMatiereFromLevelClassPreTeacherBranch),
 
 
 
-path('getMatierePourLevelClassPreTeacherBranch/<code>/' , views.getMatierePourLevelClassPreTeacherBranch),
+
+
+
+
+
 
 
 
@@ -97,12 +122,11 @@ path('getMatierePourLevelClassPreTeacherBranch/<code>/' , views.getMatierePourLe
 
 
 # presence ..........
-path('getMatiereFromTeacherLevelClassPreTeacherBranch/<code>/<name>/' , views.getMatiereFromTeacherLevelClassPreTeacherBranch),
 
 
 
 
-path('ajouterAbscenceEtudaint/' , views.ajouterAbscenceEtudaint),
+path('ajouterAbscenceEtudaint/<int:sessionId>/' , views.ajouterAbscenceEtudaint),
 
 
 path('getTeacherBranch/' , views.getTeacherBranch),
@@ -114,7 +138,7 @@ path('getStudentsPaiementNotCompletedSessionClass/<int:session>/<int:classes>/',
 
     path('verifierSessionOuvertession/', views.verifierSessionOuverte),
     path('fermerSession/', views.fermerSession),
- 
+    path('choisirsessionScolarite/' , views.choisirsessionScolariteView),
     
     
    
@@ -122,7 +146,7 @@ path('getStudentsPaiementNotCompletedSessionClass/<int:session>/<int:classes>/',
    
     path('etudiant/' , views.etudiantView),
     path('etudiantBrS/' , views.etudiantBrSView),
-    path('listEtudiant/branch/class/<classs>/' , views.listEtudiantClassView),
+    path('listEtudiant/branch/class/<classs>/<int:sessionId>/' , views.listEtudiantClassView),
     path('abscence/Student/Session/' , views.absenceEtdView),
     # path('verifyEtd/<nom>/' , views.verifyEtdverifyEtd),
    path('api/token/', views.CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
@@ -305,13 +329,13 @@ path('creeNewSessionAvecInitialisationPrix/' , views.creeNewSessionAvecInitialis
 
  
 
-       path('examens/all-classes/', views.calculate_exam_all_classes, name='calculate_exam_all_classes'),
+       path('examens/all-classes/<int:sessionId>/', views.calculate_exam_all_classes, name='calculate_exam_all_classes'),
            path('testd7s/', views.testd7s, name='ghouh'),
 
     
          path('resultsClassExamanSession/<session>/' , views.ClassExamanSession),
-         path('resultsClassExaman/' , views.ClassExaman),
-         path('resultsClassExaman/<classe>/' , views.resultsClassExaman),
+         path('resultsClassExaman/<int:sessionId>/' , views.ClassExaman),
+         path('resultsClassExaman/<classe>/<int:sessionId>/' , views.resultsClassExaman),
          path('resultsClassSessionExaman/<session>/<classes>/',views.resultsClassSessionExaman),
          
            
@@ -402,6 +426,10 @@ path('matierelevelEnsegnerParTeacher/<teacher>/<branch>/<level>/' , views.matier
               
 
 
+
+path('getSeasonsWithInformatios/' , views.getSeasonsWithInformatios),
+
+path('updateSeason/<int:pk>/' , views.updateSeason),
        
              
           

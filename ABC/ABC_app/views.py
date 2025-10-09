@@ -229,7 +229,7 @@ from django.utils.timezone import now
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated, IsScolariteUserRole])
-def completeInscription(request):
+def completeInscription(request , sessionId):
     try:
         with transaction.atomic():
             firstName = request.data.get('firstName')
@@ -254,7 +254,7 @@ def completeInscription(request):
             payment_note = request.data.get('paymentNote')
             payment_date = request.data.get('paymentDate') or now().date()
 
-            season = Seasson.objects.filter(status=True , branch=branch).first()
+            season = Seasson.objects.filter(id=sessionId , branch=branch).first()
             if not season:
                 return Response(
                                     {'error': "No active session."},
@@ -576,6 +576,9 @@ def listClassView(request):
         
         return paginator.get_paginated_response(serializerClass.data)
 
+
+    
+
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated, IsScolariteUserRole])
@@ -586,6 +589,31 @@ def getClassView(request):
         
         serializerClass = serializerClasses(queryset, many=True)
         
+        return Response(serializerClass.data)
+    
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated, IsScolariteUserRole])
+def getClassSessionView(request, sessionid):
+    if request.method == 'GET':
+        branch = request.user.branch
+        clas=LanguageLevelSeassonEtudiant.objects.filter(seasson=sessionid).values_list('classOflearning', flat=True).distinct()
+        queryset = Classes.objects.filter(departement__branch=branch  , id__in=clas).order_by('code_class')
+        
+        # Filtrage par terme de recherche
+        search_term = request.query_params.get('search', None)
+        if search_term:
+            queryset = queryset.filter(
+                Q(code_class__icontains=search_term) |
+                Q(departement__departementName__icontains=search_term) |
+                Q(level__name__icontains=search_term) |
+                Q(time__codeTime__icontains=search_term)
+            )
+        
+        # paginator = StandardResultsSetPagination()
+        # result_page = paginator.paginate_queryset(queryset, request)
+        serializerClass = serializerClasses(queryset, many=True)
+
         return Response(serializerClass.data)
 
 @api_view(['GET'])
@@ -891,14 +919,14 @@ def etudiantBrSView(request):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def listEtudiantClassView(request , classs):
+def listEtudiantClassView(request , classs , sessionId):
     if request.method == 'GET':
         # Paramètres de la classe et de la session
         branch=request.user.branch
         classname = Classes.objects.filter(code_class=classs , departement__branch__nameBranch=branch).first()
         if not  classname:
                 return Response({'data':'No class trouver '} , status=status.HTTP_404_NOT_FOUND)
-        sessionName = Seasson.objects.filter(status=True , branch=branch).first()
+        sessionName = Seasson.objects.filter(id=sessionId , branch=branch).first()
         if not sessionName:
                  return Response({'data':'No session ouvert '} , status=status.HTTP_404_NOT_FOUND)
 
@@ -1152,7 +1180,7 @@ from django.utils.timezone import now
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated | IsScolariteUserRole])
-def registerStudentWithTicket(request):
+def registerStudentWithTicket(request , sessionId):
     try:
         branch = request.user.branch
         data = request.data
@@ -1198,7 +1226,7 @@ def registerStudentWithTicket(request):
                           status=status.HTTP_404_NOT_FOUND)
 
         # 5. Get current session
-        seasson = Seasson.objects.filter(status=True, branch=branch_obj.nameBranch).first()
+        seasson = Seasson.objects.filter(id=sessionId, branch=branch_obj.nameBranch).first()
         if not seasson:
             return Response({'data': 'No active session found'}, 
                           status=status.HTTP_404_NOT_FOUND)
@@ -1399,7 +1427,7 @@ from .permissions import IsScolariteUserRole
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated, IsScolariteUserRole])
-def addEtdOnBranchdView(request):
+def addEtdOnBranchdView(request , sessionId):
     print("🔧 [START] addEtdOnBranchdView")
 
     try:
@@ -1429,7 +1457,7 @@ def addEtdOnBranchdView(request):
                 branch = Branch.objects.filter(nameBranch=request.user.branch).first()
                 if not branch:
                     raise ValueError("Branche introuvable")
-                seasson = Seasson.objects.filter(status=True , branch=branch.nameBranch).first()
+                seasson = Seasson.objects.filter(id=sessionId , branch=branch.nameBranch).first()
                 if not seasson:
                     raise ValueError("Session ouverte introuvable")
 
@@ -1524,11 +1552,29 @@ def handelEtdClassView(request , codeClass):
         classcode=Classes.objects.filter(id=codeClass).first()
         if not classcode:
              return Response({'data':'Session Not Ouvert'} , status=status.HTTP_404_NOT_FOUND)
-        seasson=Seasson.objects.filter(status=True , branch=classcode.departement.branch.nameBranch).first()
-        if not seasson:
+        # seasson=Seasson.objects.filter(status=True , branch=classcode.departement.branch.nameBranch).first()
+        session = Seasson.objects.filter(
+            branch=classcode.departement.branch.nameBranch
+        ).filter(
+            Q(status=False, etat=True) | Q(status=True, etat=True)
+        )
+        if not session:
              return Response({'data':'Session Not Ouvert'} , status=status.HTTP_404_NOT_FOUND)
+        seasson_id = None
+
+        # Priorité aux sessions avec status=False et etat=True
+        for s in session:
+            if s.status == False and s.etat == True:
+                seasson_id = s.id
+                break
+        if seasson_id is None and session.exists():
+          seasson_id = session.first().id
+
+                
+
         
-        afficheEtdsClass=LanguageLevelSeassonEtudiant.objects.filter(classOflearning=classcode.id , seasson=seasson.id)
+        
+        afficheEtdsClass=LanguageLevelSeassonEtudiant.objects.filter(classOflearning=classcode.id , seasson=seasson_id)
         print(afficheEtdsClass)
         serializer=LanguageLevelSeassonEtudiantDataSerializer(afficheEtdsClass, many=True)
         return Response(serializer.data)
@@ -1719,23 +1765,43 @@ def addNoteEtudiant(request):
                 )
             
             # Vérification de la session
-            seasson = Seasson.objects.filter(
-                status=True,
-                branch=branch
-            ).first()
-
-            if not seasson:
+            # seasson = Seasson.objects.filter(
+            #     status=True,
+            #     branch=branch
+            # ).first()
+            session = Seasson.objects.filter(
+                    branch=branch
+                ).filter(
+                    Q(status=False, etat=True) | Q(status=True, etat=True)
+                )
+            if not session:
                 return Response(
                     {'error': 'Session non ouverte'},
                     status=status.HTTP_404_NOT_FOUND
                 )
+
+            # Priorité aux sessions avec status=False et etat=True
+            for s in session:
+                if s.status == False and s.etat == True:
+                    seasson_id = s.id
+                    break
+
+            # Si aucune trouvée, prendre la première session disponible
+            if seasson_id is None and session.exists():
+                seasson_id = session.first().id
+
+            # if not seasson:
+            #     return Response(
+            #         {'error': 'Session non ouverte'},
+            #         status=status.HTTP_404_NOT_FOUND
+            #     )
             
             # Vérification si la note existe déjà
             existing_note = ResultsOfMatiere.objects.filter(
                 etudiant=inscription.etudiant.id,
                 matiereLevel=matiere.id,
                 idInscrireEtudiant=inscription.id,
-                seasson=seasson.id
+                seasson=seasson_id
             ).first()
             if existing_note:
                 return Response(
@@ -1747,7 +1813,7 @@ def addNoteEtudiant(request):
             note_data = {
                 'etudiant': inscription.etudiant.id,
                 'matiereLevel': matiere.id,
-                'seasson': seasson.id,
+                'seasson': seasson_id,
                 'idInscrireEtudiant': inscription.id,
                 'noteDevoir': note_devoir,
                 'note_tp': note_tp,
@@ -2208,13 +2274,29 @@ def studentsFromClassNoteView(request , codeclass):
             verifyClass=Classes.objects.filter(id=codeclass).first()
             if not verifyClass:
                     return Response({'data':'class nest oas trouver '})
-                
-        
-            seasson=Seasson.objects.filter(status=True , branch=verifyClass.departement.branch.nameBranch).first()
-            if not seasson:
+                #  
+            session = Seasson.objects.filter(
+                branch=verifyClass.departement.branch.nameBranch
+            ).filter(
+                Q(status=False, etat=True) | Q(status=True, etat=True)
+            )
+            if not session:
                     return Response({'data':'Session nest pas Ouvert '})
+            seasson_id = None
+
+            for s in session:
+             if s.status == False and s.etat == True:
+                seasson_id = s.id
+                break
+             if seasson_id is None and session.exists():
+                     seasson_id = session.first().id
+
+
+            # seasson=Seasson.objects.filter(status=True , branch=verifyClass.departement.branch.nameBranch).first()
+            # if not seasson:
+            #         return Response({'data':'Session nest pas Ouvert '})
               
-            afficheAllStudent=LanguageLevelSeassonEtudiant.objects.filter(classOflearning=verifyClass.id ,seasson=seasson.id)
+            afficheAllStudent=LanguageLevelSeassonEtudiant.objects.filter(classOflearning=verifyClass.id ,seasson=seasson_id)
             
             serizlizerStudentFromClass=LanguageLevelSeassonEtudiantDataSerializer(afficheAllStudent, many=True)
             return Response(serizlizerStudentFromClass.data)
@@ -2419,9 +2501,27 @@ def trouverResultsMatiereView(request , codeMatier ,language , etudiantName , co
                     return Response({'data':'Error Not Found Matiere'})
                 branch=Classes.objects.filter(id=className).first()
                 levelMatiere=MatiereLevel.objects.filter(matiere=foundmaterier.nameOfMatiere , level=branch.level.name).first()
-                sesson=Seasson.objects.filter(status=True , branch=branch.departement.branch).first()
-                if not sesson:
+                # sesson=Seasson.objects.filter(status=True , branch=branch.departement.branch).first()
+                session = Seasson.objects.filter(
+                    branch=branch.departement.branch
+                ).filter(
+                    Q(status=False, etat=True) | Q(status=True, etat=True)
+                )
+                if not session:
                     return Response({'data':'Session Not Found'}, status=status.HTTP_404_NOT_FOUND)
+                seasson_id = None
+
+                # Priorité aux sessions avec status=False et etat=True
+                for s in session:
+                    if s.status == False and s.etat == True:
+                        seasson_id = s.id
+                        break
+
+                # Si aucune trouvée, prendre la première session disponible
+                if seasson_id is None and session.exists():
+                    seasson_id = session.first().id
+
+               
 
                 # trouveEtudiant=Etudiant.objects.filter(firstName=etudiantName).first()
                 idInscrire=InscrireEtudiantLanguage.objects.filter(etudiant__firstName=etudiantName , code=code , language=language , branch=branch.departement.branch.nameBranch).first()
@@ -3165,7 +3265,7 @@ def makeTeacherinOntherBranch(request):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def histroyAbscentEtudiant(request , code , language):
+def histroyAbscentEtudiant(request , code , language , sessionId):
      if request.method ==  'GET':
         if code and language :
                
@@ -3181,7 +3281,7 @@ def histroyAbscentEtudiant(request , code , language):
           if not codeInscrire:
                return Response({'data':'Etudiant nest pas  trouver '} , status=status.HTTP_404_NOT_FOUND)
           print(f"students found  {codeInscrire}")  
-        seaason=Seasson.objects.filter(status=True , branch=branch_exsit.nameBranch).first()
+        seaason=Seasson.objects.filter(id=sessionId , branch=branch_exsit.nameBranch).first()
         if not seaason:
             return Response({'data':'Session nest pas  trouver '} , status=status.HTTP_404_NOT_FOUND) 
                     
@@ -3298,12 +3398,14 @@ def histroyAbscentEtudiantSession(request , code , language , session):
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def addPresenceTeacherView(request):
+def addPresenceTeacherView(request , sessionid):
     data = request.data
     errors = []
     user_branch = request.user.branch
     if not user_branch:
         return Response({'error': 'L\'utilisateur n\'a pas de branche associée.'}, status=400)
+    if sessionid is None:
+        return Response({'error': 'L\'ID de session est requis.'}, status=400)
 
     branch = Branch.objects.filter(nameBranch=user_branch.nameBranch).first()
     if not branch:
@@ -3311,8 +3413,8 @@ def addPresenceTeacherView(request):
     
     if not user_branch:
         return Response({'error': 'L\'utilisateur n\'a pas de branche associée.'}, status=400)
-    
-    active_session = Seasson.objects.filter(status=True , branch=user_branch).first()
+
+    active_session = Seasson.objects.filter(id=sessionid, branch=user_branch).first()
     if not active_session:
         return Response({'error': 'Aucune session active trouvée.'}, status=400)
 
@@ -3416,9 +3518,9 @@ def getLastNumberCode(request, langue):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def getPresenceTeacher(request , search):
+def getPresenceTeacher(request , search , sessionid):
           branch=request.user.branch
-          seasson=Seasson.objects.filter(status=True , branch=branch).first()
+          seasson=Seasson.objects.filter(id=sessionid , branch=branch).first()
           if not seasson:
                return Response({'data':'No Session Ouvert'})
           teacherExist=Teacher.objects.filter(fullname=search).first()
@@ -6437,6 +6539,9 @@ def fermerSession(request):
           session=Seasson.objects.filter(status=True , branch=request.user.branch).first()
           if not session:
                return Response({'data':'Session Not Found'}, status=status.HTTP_404_NOT_FOUND)
+          sessionWithstatusFetatTrue=Seasson.objects.filter(status=False, etat=True,branch=request.user.branch).exclude(id=session.id)
+          if sessionWithstatusFetatTrue.exists():
+               return Response({'data':'Vous Avez Deja Une Session Fermer Avec Etat True '}, status=status.HTTP_404_NOT_FOUND)
           session.status=False
           session.save()
           return Response({'data':'Session Fermer Avec Succes '})
@@ -6569,11 +6674,11 @@ from .serializers import ExamResultSerializer  # Assure-toi d’avoir ce seriali
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def ClassExaman(request):
+def ClassExaman(request , sessionId):
     # if not classname:
     #     return Response({'data': "No data envoyée"}, status=status.HTTP_400_BAD_REQUEST)
 
-    seasson = Seasson.objects.filter(status=True , branch=request.user.branch).first()
+    seasson = Seasson.objects.filter(id=sessionId , branch=request.user.branch).first()
     if not seasson:
         return Response({'data': "Session n’est pas ouverte"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -6606,11 +6711,11 @@ def ClassExamanSession(request , session):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def resultsClassExaman(request , classe):
+def resultsClassExaman(request , classe , sessionId):
      if not classe:
         return Response({'data': "No data envoyée"}, status=status.HTTP_400_BAD_REQUEST)
 
-     seasson = Seasson.objects.filter(status=True , branch=request.user.branch).first()
+     seasson = Seasson.objects.filter(id=sessionId, branch=request.user.branch).first()
      if not seasson:
          return Response({'data': "Session n’est pas ouverte"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -7050,7 +7155,7 @@ def getLanguages(request):
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def generate_student_list(request):
+def generate_student_list(request , sessionId):
     data = request.data
     try:
         class_code = data.get('class_code')
@@ -7069,7 +7174,7 @@ def generate_student_list(request):
         
         selected_class = Classes.objects.get(code_class=class_code , departement__branch__nameBranch=request.user.branch)
         matiere = Matiere.objects.get(nameOfMatiere=matiere_name)
-        active_season = Seasson.objects.get(status=True ,branch=request.user.branch)
+        active_season = Seasson.objects.get(id=sessionId ,branch=request.user.branch)
         
         student_records = LanguageLevelSeassonEtudiant.objects.filter(
             classOflearning=selected_class,
@@ -7299,7 +7404,7 @@ def getStudentFromBranch(request):
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated , IsScolariteUserRole])
-def ajouterAbscenceEtudaint(request):
+def ajouterAbscenceEtudaint(request , sessionId):
     listStudents = request.data.get('listStudents', [])
     if not listStudents:
         return Response({'data': "Pas de Student Envoyer"}, status=status.HTTP_404_NOT_FOUND)
@@ -7308,7 +7413,7 @@ def ajouterAbscenceEtudaint(request):
     branch= Branch.objects.filter(nameBranch=request.user.branch).first()
     if not branch:
              return Response({'data': "Branch   no  trouvée"}, status=status.HTTP_404_NOT_FOUND)   
-    current_season = Seasson.objects.filter(status=True , branch=branch.nameBranch).first()
+    current_season = Seasson.objects.filter(id=sessionId , branch=branch.nameBranch).first()
     if not current_season:
         return Response({'data': "Aucune saison active trouvée"}, status=status.HTTP_404_NOT_FOUND)
     
@@ -8076,7 +8181,7 @@ def level_list(request):
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated, IsScolariteUserRole])
-def calculate_exam_all_classes(request):
+def calculate_exam_all_classes(request , sessionId):
     try:
         branch = request.user.branch
         logger.info(f"🔧 Branche de l'utilisateur : {branch}")
@@ -8087,7 +8192,7 @@ def calculate_exam_all_classes(request):
         classes = Classes.objects.filter(departement__branch__nameBranch=branch, id__in=codes)
         logger.info(f"🔍 Classes filtrées : {[c.code_class for c in classes]}")
 
-        seasson = Seasson.objects.filter(status=True, branch=branch).first()
+        seasson = Seasson.objects.filter(id=sessionId, branch=branch).first()
         if not seasson:
             logger.error("❌ Aucune session active trouvée pour cette branche.")
             return Response({'error': 'Session active introuvable'}, status=status.HTTP_404_NOT_FOUND)
@@ -10368,3 +10473,64 @@ def getTeacherFromBranch(request , branch):
         return Response(teacherSerializer.data)
 
 
+
+
+
+
+
+@api_view(['GET'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated,IsScolariteUserRole])
+def getSeasonsWithInformatios(request):
+    branch = request.user.branch
+    if not branch:
+        return Response({'error': 'Erreur lors de la récupération de la branche.'}, status=400)
+    res=Seasson.objects.filter(branch=branch).order_by('-id')
+    resultsSeri=SeassonSerializers(res , many=True)
+    return Response(resultsSeri.data)
+
+
+
+@api_view(['PATCH'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated, IsScolariteUserRole])
+def updateSeason(request, pk):
+    try:
+        season = Seasson.objects.get(pk=pk)
+    except Seasson.DoesNotExist:
+        return Response({'error': 'Saison non trouvée'}, status=404)
+    data=request.data
+    if data.get('status')==False and data.get('etat')==False:
+          serializer = SeassonSerializers(season, data=request.data, partial=True)
+
+    if data.get('status')==True and data.get('etat')==True:
+         getSeaonWithStatusEtatTrue=Seasson.objects.filter(branch=request.user.branch , status=True , etat=True).exclude(id=pk).first()
+         if getSeaonWithStatusEtatTrue:
+              return Response({'error': 'Il y a déjà une saison ouverte et active.'}, status=404)
+         serializer = SeassonSerializers(season, data=request.data, partial=True)
+    if data.get('status')==False and data.get('etat')==True:
+            getSeaonWithStatusEtatTrue=Seasson.objects.filter(branch=request.user.branch , status=False , etat=True).exclude(id=pk).first()
+            if getSeaonWithStatusEtatTrue:
+                 return Response({'error': 'Il y a déjà une saison fermée et active.'}, status=404)
+            serializer = SeassonSerializers(season, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=400)
+
+
+
+@api_view(['POST'])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated, IsScolariteUserRole]) 
+def choisirsessionScolariteView(request):
+    if request.method == 'POST':
+        data = request.data
+        # Logique pour choisir la session de scolarité
+        session=Seasson.objects.filter(date_debut=data.get('debut') , date_fin=data.get('fin') , branch=request.user.branch).first()
+        if not session:
+            return Response({'error': 'Session  non trouvée.'}, status=404)
+        
+        return Response({'data':'Succes',
+                         'sessionId': session.id
+                         })
