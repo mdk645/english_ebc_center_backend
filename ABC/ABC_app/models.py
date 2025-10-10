@@ -70,7 +70,6 @@ class Seasson(models.Model):
     date_debut = models.DateField()
     date_fin = models.DateField()
     status = models.BooleanField(default=True)
-    etat=models.BooleanField(default=True)
     branch=models.ForeignKey('Branch', on_delete=models.CASCADE)
     annee = models.PositiveIntegerField(
         editable=False
@@ -189,7 +188,6 @@ class Paiement(models.Model):
     seasson=models.ForeignKey('Seasson' , on_delete=models.CASCADE)
     idInscrire=models.ForeignKey('InscrireEtudiantLanguage' , on_delete=models.CASCADE)
     levelLanguage=models.ForeignKey('LanguageLevelSeassonEtudiant' , on_delete=models.CASCADE)
-    # branch=models.ForeignKey('Branch' , on_delete=models.CASCADE)
     date = models.DateField(null=False, default=now)
     prix=prix = models.IntegerField()
     details=models.CharField(max_length=100 , null=True)

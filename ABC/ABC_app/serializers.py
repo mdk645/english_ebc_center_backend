@@ -97,15 +97,15 @@ class ResultsOfMatiereSerializer(serializers.ModelSerializer):
         
         # Validation des valeurs numériques
         if attrs.get('noteDevoir') is not None:
-            if attrs['noteDevoir'] < 0 or attrs['noteDevoir'] > 100:
+            if attrs['noteDevoir'] < 0 :
                 raise serializers.ValidationError({
-                    'noteDevoir': "La note doit être entre 0 et 100"
+                    'noteDevoir': "La note doit être superieur a  0 "
                 })
         
         if note_tp is not None:
-            if note_tp < 0 or note_tp > 100:
+            if note_tp < 0 :
                 raise serializers.ValidationError({
-                    'note_tp': "La note de TP doit être entre 0 et 100"
+                    'note_tp': "La note de TP doit être superieur a 0 "
                 })
         
         return attrs
@@ -152,9 +152,10 @@ class LanguageLevelSeassonEtudiantDetailsSerializer(serializers.ModelSerializer)
     code=serializers.CharField(source='idcodeInscrire.code')
     language=serializers.CharField(source='idcodeInscrire.language.name')
     username=serializers.CharField(source='idcodeInscrire.etudiant.username')
+    idSeasonClass=serializers.CharField(source='id')
     class Meta:
         model=LanguageLevelSeassonEtudiant
-        fields=['id', 'firstName' , 'code' , 'language' , 'username']
+        fields=['id', 'firstName' , 'code' , 'language' , 'username' , 'idSeasonClass']
 
 class LanguageLevelSeassonEtudiantSerializer(serializers.ModelSerializer):
     class Meta:

@@ -430,6 +430,9 @@ path('matierelevelEnsegnerParTeacher/<teacher>/<branch>/<level>/' , views.matier
 path('getSeasonsWithInformatios/' , views.getSeasonsWithInformatios),
 
 path('updateSeason/<int:pk>/' , views.updateSeason),
+
+
+path('removeStudentClassSeason/<int:id>/', views.removeStudentClassSeason)
        
              
           
