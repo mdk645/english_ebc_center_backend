@@ -164,7 +164,7 @@ path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('affichematierefromLanguage/', views.affichematierefromLanguageView),
    
      path('AfficheClass/Appartient/Techer/' , views.afficheClassPourEnseigantView),
-     path('afficheClassPourEnseigantView/<branch>/' , views.afficheClassPourEnseigantBranchView),
+     path('afficheClassPourEnseigantView/<branch>/<sessionId>/' , views.afficheClassPourEnseigantBranchView),
      path('afficheClassPourEnseigantView/', views.afficheClassPourEnseigantViewd),
     #  path('afficheNoteEtudiantModule/<modulename>/' , views.getNoteModuleName),
     #  path('afficheNoteEtudiantModule/<str:modulename>/', views.getNoteModuleName, name='getNoteModuleName'),

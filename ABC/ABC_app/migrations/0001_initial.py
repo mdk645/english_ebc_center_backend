@@ -292,14 +292,6 @@ class Migration(migrations.Migration):
             ],
         ),
         migrations.CreateModel(
-            name='GroupClassAssocieAuTeacher',
-            fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('className', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='ABC_app.classes')),
-                ('teacher', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='ABC_app.teacher')),
-            ],
-        ),
-        migrations.CreateModel(
             name='AbscenceTeacher',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),

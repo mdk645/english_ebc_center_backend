@@ -290,6 +290,12 @@ class ObservationValidation(models.Model):
 class GroupClassAssocieAuTeacher(models.Model):
     className=models.ForeignKey('Classes' , on_delete=models.CASCADE)
     teacher=models.ForeignKey('Teacher' , on_delete=models.CASCADE)
+    season = models.ForeignKey(
+        'Seasson',
+        on_delete=models.CASCADE,
+        null=True,       # autorise les valeurs NULL
+        blank=True       # optionnel pour les formulaires Django
+    )
 
 
 

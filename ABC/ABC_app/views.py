@@ -2066,13 +2066,14 @@ def affichematierefromLanguageView(request):
 def affecterClassAuTeacher(request):
     if request.method == 'POST':
         # Validate required fields
-        if not request.data.get('enseigant') or not request.data.get('classes'):
+        if not request.data.get('enseigant') or not request.data.get('classes') or not request.data.get('sessionId'):
             return Response(
                 {'data': 'Missing required data'}, 
                 status=status.HTTP_400_BAD_REQUEST
             )
         
         classes = request.data.get('classes', [])
+        sessionId = request.data.get('sessionId')
         
         # Verify teacher exists
         teacher = Teacher.objects.filter(fullname=request.data.get('enseigant')).first()
@@ -2082,10 +2083,19 @@ def affecterClassAuTeacher(request):
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        # Verify season exists
+        season = Seasson.objects.filter(id=sessionId, branch=request.user.branch).first()
+        if not season:
+            return Response(
+                {'data': 'Season not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
         # Verify classes exist in current branch
         class_objs = Classes.objects.filter(
             code_class__in=classes,
-            departement__branch=request.user.branch
+            departement__branch=request.user.branch,
+            
         )
         
         # Check if all requested classes were found
@@ -2101,13 +2111,15 @@ def affecterClassAuTeacher(request):
             # Check if assignment already exists
             existing_assignment = GroupClassAssocieAuTeacher.objects.filter(
                 className=class_obj,
-                teacher=teacher
+                teacher=teacher,
+                season=season.id
             ).exists()
             
             if not existing_assignment:
                 assignment_data = {
                     'className': class_obj.id,
                     'teacher': teacher.id,
+                    'season': season.id
                 }
                 
                 serializer = SerializerTecherAssociClass(data=assignment_data)
@@ -2191,7 +2203,7 @@ def afficheClassPourEnseigantViewd(request):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
-def afficheClassPourEnseigantBranchView(request, branch):
+def afficheClassPourEnseigantBranchView(request, branch , sessionId):
     if request.method == 'GET':
         teacher_name = request.user.username
         found_teacher = Teacher.objects.filter(fullname=teacher_name).first()
@@ -2201,9 +2213,16 @@ def afficheClassPourEnseigantBranchView(request, branch):
                 {'data': 'Teacher not found'},
                 status=status.HTTP_404_NOT_FOUND
             )
+        
 
+        season = Seasson.objects.filter(id=sessionId, branch=branch).first()
+        if not season:
+            return Response(
+                {'data': 'Season not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
         teacher_classes = GroupClassAssocieAuTeacher.objects.filter(
-            teacher=found_teacher.id
+            teacher=found_teacher.id , season=season.id
         ).values_list('className', flat=True)
 
         if not teacher_classes.exists():
