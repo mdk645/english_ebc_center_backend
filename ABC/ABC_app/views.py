@@ -1251,13 +1251,13 @@ def registerStudentWithTicket(request , sessionId):
 
         # 8. Create Payment
         payment = Paiement.objects.create(
-            etudiant=etudiant,
+            etudiant=inscrieEtd.etudiant,
             seasson=seasson,
             idInscrire=inscrieEtd,
             levelLanguage=level_obj,
             prix=int(ticket_info.get('payment')),
             note=ticket_info.get('note', ''),
-            details=f"Paiement Student  {etudiant.firstName}  {etudiant.username}",
+            details=f"Paiement Student  {inscrieEtd.etudiant.firstName}  {inscrieEtd.etudiant.username}",
             date=ticket_info.get('date', now())
         )
         
