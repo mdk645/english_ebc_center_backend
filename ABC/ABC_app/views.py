@@ -2147,13 +2147,13 @@ def affecterClassAuTeacher(request):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
-def afficheClassPourEnseigantView(request , sessionId):
+def afficheClassPourEnseigantView(request):
     teacher_name = request.user.username
     teacher = Teacher.objects.filter(fullname=teacher_name).first()
 
     if not teacher:
         return Response({'data': 'Le Enseignant n\'est pas trouvé'}, status=404)
-    season = Seasson.objects.filter(id=sessionId, branch=request.user.branch).first()
+    season = Seasson.objects.filter(status=True, branch=request.user.branch).first()
     if not season:
         return Response({'data': 'La session est introuvable'}, status=404)
     
