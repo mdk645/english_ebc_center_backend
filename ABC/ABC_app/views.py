@@ -2206,7 +2206,7 @@ def afficheClassPourEnseigantViewd(request):
 @api_view(['GET'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated])
-def afficheClassPourEnseigantBranchView(request, branch , sessionId):
+def afficheClassPourEnseigantBranchView(request, branch):
     if request.method == 'GET':
         teacher_name = request.user.username
         found_teacher = Teacher.objects.filter(fullname=teacher_name).first()
@@ -2218,7 +2218,7 @@ def afficheClassPourEnseigantBranchView(request, branch , sessionId):
             )
         
 
-        season = Seasson.objects.filter(id=sessionId, branch=branch).first()
+        season = Seasson.objects.filter(status=True, branch=branch).first()
         if not season:
             return Response(
                 {'data': 'Season not found'},
