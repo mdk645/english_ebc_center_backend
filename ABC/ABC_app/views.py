@@ -2153,11 +2153,11 @@ def afficheClassPourEnseigantView(request):
 
     if not teacher:
         return Response({'data': 'Le Enseignant n\'est pas trouvé'}, status=404)
-    season = Seasson.objects.filter(status=True, branch=request.user.branch).first()
+    season = Seasson.objects.filter(status=True).values_list('id', flat=True)
     if not season:
         return Response({'data': 'La session est introuvable'}, status=404)
-    
-    group_classes = GroupClassAssocieAuTeacher.objects.filter(teacher=teacher.id , season=season.id).values_list('className', flat=True)
+
+    group_classes = GroupClassAssocieAuTeacher.objects.filter(teacher=teacher.id , season__in=season).values_list('className', flat=True)
     classes = Classes.objects.filter(id__in=group_classes).select_related('departement__branch')
 
     result = defaultdict(lambda: {"count": 0})
