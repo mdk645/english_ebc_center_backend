@@ -2473,7 +2473,7 @@ def addNoteForMoreStudents(request):
                     if matiereTps and i.get('noteTps') is not None:
                         try:
                             note_tp = float(i.get('noteTps'))
-                            coef_tp = int(matiereTps.coefTp)
+                            coef_tp = int(i.get('coefTp')) 
                             if coef_tp == 0:
                                 raise ValueError("Le coefficient TP ne peut pas être 0")
                             note_tp_value = (note_tp * 100) / coef_tp
