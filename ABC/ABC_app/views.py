@@ -2560,6 +2560,7 @@ def updateNoteEtdView(request, pk):
 
         note_tp_raw = request.data.get('note_tp')
         coef_tp_raw = request.data.get('coefTp')
+        print(f"note_tp_raw: {note_tp_raw}, coef_tp_raw: {coef_tp_raw}")
 
         if note_tp_raw is not None and coef_tp_raw is not None:
             note_tp = float(note_tp_raw)
@@ -2569,10 +2570,11 @@ def updateNoteEtdView(request, pk):
                 raise ValueError("Le coefficient TP ne peut pas être 0")
 
             note_tp_value = (note_tp * 100) / coef_tp
+            print(f"Calculated note_tp_value: {note_tp_value}")
 
     except (ValueError, TypeError):
         note_tp_value = result.note_tp  # on garde l’ancienne valeur si erreur
-
+    
     data = {
         'etudiant': result.etudiant.id,
         'matiereLevel': result.matiereLevel.id,
