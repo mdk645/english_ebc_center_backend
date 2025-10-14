@@ -1662,9 +1662,19 @@ def addNoteEtudiant(request):
             # Conversion des notes en float
             try:
                 note_devoir = float(data['devoir'])
-                note_tp = float((data['tp']*100/data['coefTP'])) if data.get('tp') else None
+                
+                if data.get('tp') and data.get('coefTP'):
+                    tp = float(data['tp'])
+                    coef_tp = int(data['coefTP'])
+                    if coef_tp == 0:
+                        return Response({'error': 'Le coefficient TP ne peut pas être 0'}, status=status.HTTP_400_BAD_REQUEST)
+                    note_tp = (tp * 100) / coef_tp
+                else:
+                    note_tp = None
+
             except (ValueError, TypeError):
-                return Response({'error': 'Les notes doivent être des nombres valides'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': 'Les notes et coefficients doivent être des nombres valides'}, status=status.HTTP_400_BAD_REQUEST)
+
             
             # Vérification de la classe
             classe = Classes.objects.filter(
@@ -2459,7 +2469,17 @@ def addNoteForMoreStudents(request):
                         level=branch.level.name
                     ).first()
 
-                    note_tp_value = (i.get('noteTps')*100)/matiereTps.coefTp if matiereTps else None
+                    note_tp_value = None
+                    if matiereTps and i.get('noteTps') is not None:
+                        try:
+                            note_tp = float(i.get('noteTps'))
+                            coef_tp = int(matiereTps.coefTp)
+                            if coef_tp == 0:
+                                raise ValueError("Le coefficient TP ne peut pas être 0")
+                            note_tp_value = (note_tp * 100) / coef_tp
+                        except (ValueError, TypeError):
+                            note_tp_value = None
+
                     if matiereTps and note_tp_value is None:
                         raise ValueError(f"La matière '{matiere.nameOfMatiere}' nécessite une note de TP pour {verifyStudent.firstName}")
 
@@ -2534,13 +2554,32 @@ def updateNoteEtdView(request, pk):
     except ResultsOfMatiere.DoesNotExist:
         return Response({'data': 'Erreur : Résultat introuvable.'}, status=status.HTTP_404_NOT_FOUND)
     print(f"{result.matiereLevel.matiere.nameOfMatiere} {result.matiereLevel.id}  {result.idInscrireEtudiant.id}  {result.noteDevoir}")
+
+    try:
+        note_tp_value = result.note_tp  # valeur par défaut (ancienne)
+
+        note_tp_raw = request.data.get('note_tp')
+        coef_tp_raw = request.data.get('coefTp')
+
+        if note_tp_raw is not None and coef_tp_raw is not None:
+            note_tp = float(note_tp_raw)
+            coef_tp = float(coef_tp_raw)
+
+            if coef_tp == 0:
+                raise ValueError("Le coefficient TP ne peut pas être 0")
+
+            note_tp_value = (note_tp * 100) / coef_tp
+
+    except (ValueError, TypeError):
+        note_tp_value = result.note_tp  # on garde l’ancienne valeur si erreur
+
     data = {
         'etudiant': result.etudiant.id,
         'matiereLevel': result.matiereLevel.id,
         'seasson': result.seasson.id,
         'idInscrireEtudiant': result.idInscrireEtudiant.id,
         'noteDevoir': request.data.get('noteDevoir'),
-        'note_tp': (request.data.get('note_tp')*100)/request.data.get('coefTp') if request.data.get('note_tp') and request.data.get('coefTp') else result.note_tp,
+        'note_tp': note_tp_value
     }
 
     serializer = SerializerUpdateNote(instance=result, data=data, partial=True)
