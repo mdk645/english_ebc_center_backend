@@ -1662,7 +1662,7 @@ def addNoteEtudiant(request):
             # Conversion des notes en float
             try:
                 note_devoir = float(data['devoir'])
-                note_tp = float(data['tp']) if data.get('tp') else None
+                note_tp = float((data['tp']*100/data['coefTP'])) if data.get('tp') else None
             except (ValueError, TypeError):
                 return Response({'error': 'Les notes doivent être des nombres valides'}, status=status.HTTP_400_BAD_REQUEST)
             
@@ -2459,7 +2459,7 @@ def addNoteForMoreStudents(request):
                         level=branch.level.name
                     ).first()
 
-                    note_tp_value = i.get('noteTps') if matiereTps else None
+                    note_tp_value = (i.get('noteTps')*100)/matiereTps.coefTp if matiereTps else None
                     if matiereTps and note_tp_value is None:
                         raise ValueError(f"La matière '{matiere.nameOfMatiere}' nécessite une note de TP pour {verifyStudent.firstName}")
 
@@ -2540,7 +2540,7 @@ def updateNoteEtdView(request, pk):
         'seasson': result.seasson.id,
         'idInscrireEtudiant': result.idInscrireEtudiant.id,
         'noteDevoir': request.data.get('noteDevoir'),
-        'note_tp': request.data.get('note_tp'),
+        'note_tp': (request.data.get('note_tp')*100)/request.data.get('coefTp') if request.data.get('note_tp') and request.data.get('coefTp') else result.note_tp,
     }
 
     serializer = SerializerUpdateNote(instance=result, data=data, partial=True)
