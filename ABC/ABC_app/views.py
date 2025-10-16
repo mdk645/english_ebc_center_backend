@@ -8279,7 +8279,7 @@ def calculate_exam_all_classes(request , sessionId):
                             'idClass': getClass.id,
                             'session': seasson.id,
                             'idInscription': student_id,
-                            'etudiant': result.etudiant.firstName,
+                            'etudiant':f'{result.etudiant.username}  {result.etudiant.firstName}',
                             'language': result.matiereLevel.matiere.language.name,
                             'matiers': [],
                             'matiere_fusion_mapping': {}

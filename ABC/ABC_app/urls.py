@@ -330,11 +330,11 @@ path('creeNewSessionAvecInitialisationPrix/' , views.creeNewSessionAvecInitialis
  
 
        path('examens/all-classes/<int:sessionId>/', views.calculate_exam_all_classes, name='calculate_exam_all_classes'),
-           path('testd7s/', views.testd7s, name='ghouh'),
+        path('testd7s/', views.testd7s, name='ghouh'),
 
     
          path('resultsClassExamanSession/<session>/' , views.ClassExamanSession),
-         path('resultsClassExaman/<int:sessionId>/' , views.ClassExaman),
+        #  path('resultsClassExaman/<int:sessionId>/' , views.ClassExaman),
          path('resultsClassExaman/<classe>/<int:sessionId>/' , views.resultsClassExaman),
          path('resultsClassSessionExaman/<session>/<classes>/',views.resultsClassSessionExaman),
          
