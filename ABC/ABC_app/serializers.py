@@ -136,13 +136,17 @@ class SerializerUpdateNote(serializers.ModelSerializer):
             fields='__all__'
 
 class LanguageLevelSeassonEtudiantDataSerializer(serializers.ModelSerializer):
-    firstName=serializers.CharField(source='idcodeInscrire.etudiant.firstName')
+    firstName = serializers.SerializerMethodField()
     id=serializers.CharField(source='idcodeInscrire.etudiant.id')
     code=serializers.CharField(source='idcodeInscrire.code')
     language=serializers.CharField(source='idcodeInscrire.language.name')
     class Meta:
         model=LanguageLevelSeassonEtudiant
         fields=['id', 'firstName' , 'code' , 'language']
+
+    def get_firstName(self, obj):
+        etudiant = obj.idcodeInscrire.etudiant
+        return f"{etudiant.firstName} {etudiant.username}"
 
 
 
