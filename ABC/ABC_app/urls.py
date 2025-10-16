@@ -334,7 +334,7 @@ path('creeNewSessionAvecInitialisationPrix/' , views.creeNewSessionAvecInitialis
 
     
          path('resultsClassExamanSession/<session>/' , views.ClassExamanSession),
-        #  path('resultsClassExaman/<int:sessionId>/' , views.ClassExaman),
+         path('resultsClassExaman/<int:sessionId>/' , views.ClassExaman),
          path('resultsClassExaman/<classe>/<int:sessionId>/' , views.resultsClassExaman),
          path('resultsClassSessionExaman/<session>/<classes>/',views.resultsClassSessionExaman),
          
