@@ -1757,7 +1757,7 @@ def addNoteEtudiant(request):
             # Vérification de l'inscription
             inscription = InscrireEtudiantLanguage.objects.filter(
                 code=data['code'],
-                etudiant__firstName=data['name'],
+                etudiant__firstName=etudiant.id,
                 branch=branch,
                 language=language.name
             ).first()
