@@ -1757,7 +1757,7 @@ def addNoteEtudiant(request):
             # Vérification de l'inscription
             inscription = InscrireEtudiantLanguage.objects.filter(
                 code=data['code'],
-                etudiant__firstName=etudiant.id,
+                etudiant__id=etudiant.id,
                 branch=branch,
                 language=language.name
             ).first()
@@ -1781,21 +1781,9 @@ def addNoteEtudiant(request):
                     status=status.HTTP_404_NOT_FOUND
                 )
 
-            # Priorité aux sessions avec status=False et etat=True
-            # for s in session:
-            #     if s.status == False and s.etat == True:
-            #         seasson_id = s.id
-            #         break
+            
 
-            # Si aucune trouvée, prendre la première session disponible
-            # if seasson_id is None and session.exists():
-            #     seasson_id = session.first().id
-
-            # if not seasson:
-            #     return Response(
-            #         {'error': 'Session non ouverte'},
-            #         status=status.HTTP_404_NOT_FOUND
-            #     )
+            
             
             # Vérification si la note existe déjà
             existing_note = ResultsOfMatiere.objects.filter(
