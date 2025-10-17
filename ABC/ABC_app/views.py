@@ -2361,7 +2361,7 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         # )
 
         students_without_notes = all_students.filter(
-            id__in=student_ids
+            idcodeInscrire__in=student_ids
         ).exclude(
             idcodeInscrire__in=students_with_notes_ids
         )
