@@ -77,7 +77,7 @@ class ResultsOfMatiereDataSerializer(serializers.ModelSerializer):
         model = ResultsOfMatiere
         fields = ['name' , 'id' ,'noteDevoir' , 'note_tp']
 
-    def get_firstName(self, obj):
+    def get_name(self, obj):
         etudiant = obj.idInscrireEtudiant.etudiant
         return f"{etudiant.firstName} {etudiant.username}"
 
