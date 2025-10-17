@@ -135,6 +135,16 @@ class SerializerUpdateNote(serializers.ModelSerializer):
             model=ResultsOfMatiere
             fields='__all__'
 
+
+class LanguageLevelSeassonEtudiantDataIdSerializer(serializers.ModelSerializer):
+    
+    id=serializers.CharField(source='idcodeInscrire.etudiant.id')
+   
+    class Meta:
+        model=LanguageLevelSeassonEtudiant
+        fields=['id']
+
+
 class LanguageLevelSeassonEtudiantDataSerializer(serializers.ModelSerializer):
     firstName = serializers.SerializerMethodField()
     id=serializers.CharField(source='idcodeInscrire.etudiant.id')

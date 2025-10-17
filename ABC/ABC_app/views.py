@@ -2292,18 +2292,92 @@ def studentsFromClassNoteView(request , codeclass):
             if not session:
                  return Response({'data':'Session Not Ouvert'} , status=status.HTTP_404_NOT_FOUND)
             
-
-
-            # seasson=Seasson.objects.filter(status=True , branch=verifyClass.departement.branch.nameBranch).first()
-            # if not seasson:
-            #         return Response({'data':'Session nest pas Ouvert '})
               
             afficheAllStudent=LanguageLevelSeassonEtudiant.objects.filter(classOflearning=verifyClass.id ,seasson=session.id)
             
             serizlizerStudentFromClass=LanguageLevelSeassonEtudiantDataSerializer(afficheAllStudent, many=True)
             return Response(serizlizerStudentFromClass.data)
 
-                     
+
+
+@api_view(['GET'])
+def allStudenstHaveOrHavntNot(request, codeclass, matiere):
+    if request.method == 'GET':
+        # Validation des paramètres
+        if not codeclass:
+            return Response({'data': 'Manque de Details'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Vérification de la classe
+        verifyClass = Classes.objects.filter(id=codeclass).first()
+        if not verifyClass:
+            return Response({'data': 'Class non trouvée'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # Vérification de la session
+        session = Seasson.objects.filter(
+            branch=verifyClass.departement.branch.nameBranch, 
+            status=True
+        ).first()
+        if not session:
+            return Response({'data': 'Session Non Ouverte'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # Vérification de la matière
+        matiereExist = Matiere.objects.filter(nameOfMatiere=matiere).first()
+        if not matiereExist:
+            return Response({'data': 'Matiere Non Trouvée'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # Vérification du niveau de matière
+        matiereLevel = MatiereLevel.objects.filter(
+            matiere=matiereExist.id, 
+            level=verifyClass.level.name
+        ).first()
+        if not matiereLevel:
+            return Response({'data': 'Matiere Non Trouvée pour ce niveau'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # Récupération de tous les étudiants de la classe
+        afficheAllStudent = LanguageLevelSeassonEtudiant.objects.filter(
+            classOflearning=verifyClass.id, 
+            seasson=session.id
+        )
+        
+        serializerStudentFromClass = LanguageLevelSeassonEtudiantDataIdSerializer(afficheAllStudent, many=True)
+        student_ids = [student['id'] for student in serializerStudentFromClass.data]
+        
+        # Étudiants AVEC des notes pour cette matière
+        students_with_notes = ResultsOfMatiere.objects.filter(
+            seasson=session.id,
+            matiereLevel=matiereLevel.id,
+            idInscrireEtudiant__in=student_ids
+        )
+        
+        # Étudiants SANS notes pour cette matière
+        students_without_notes = LanguageLevelSeassonEtudiant.objects.filter(
+            classOflearning=verifyClass.id,
+            seasson=session.id
+        ).exclude(
+            id__in=ResultsOfMatiere.objects.filter(
+                seasson=session.id,
+                matiereLevel=matiereLevel.id
+            ).values_list('idInscrireEtudiant', flat=True)
+        )
+        
+        # Sérialisation des résultats
+        serializer_with_notes = ResultsOfMatiereSerializer(students_with_notes, many=True)
+        serializer_without_notes = LanguageLevelSeassonEtudiantSerializer(students_without_notes, many=True)
+        
+        # Réponse structurée
+        response_data = {
+            'students_with_notes': serializer_with_notes.data,
+            'students_without_notes': serializer_without_notes.data,
+            # 'total_with_notes': students_with_notes.count(),
+            # 'total_without_notes': students_without_notes.count(),
+            # 'total_students': len(student_ids),
+            'class': verifyClass.name,
+            'matiere': matiere,
+            'session': session.name
+        }
+        
+        return Response(response_data, status=status.HTTP_200_OK)
+              
           
 from django.db import transaction
 

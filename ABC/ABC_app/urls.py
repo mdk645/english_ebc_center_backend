@@ -170,6 +170,8 @@ path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     #  path('afficheNoteEtudiantModule/<str:modulename>/', views.getNoteModuleName, name='getNoteModuleName'),
 
      path('allStudenst/from/class/<codeclass>/' , views.studentsFromClassNoteView),
+     path('allStudenstHaveOrHavntNot/from/class/<codeclass>/<matiere>/' , views.allStudenstHaveOrHavntNot),
+
      path('addNoteForMoreStudents/' , views.addNoteForMoreStudents),
      path('foundMatiere/<codeMatier>/<language>/<etudiantName>/<code>/<className>/' , views.trouverResultsMatiereView) ,
      path('updateNoteEtd/<int:pk>/' , views.updateNoteEtdView),
