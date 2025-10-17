@@ -2373,18 +2373,13 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         print(f"IDs sans notes: {list(students_without_notes.values_list('id', flat=True))}")
         
         # Sérialisation des résultats
-        serializer_with_notes = ResultsOfMatiereSerializer(students_with_notes, many=True)
-        serializer_without_notes = LanguageLevelSeassonEtudiantSerializer(students_without_notes, many=True)
+        serializer_with_notes = ResultsOfMatiereDataSerializer(students_with_notes, many=True)
+        serializer_without_notes = LanguageLevelSeassonEtudiantDataSerializer(students_without_notes, many=True)
         
         # Réponse structurée
         response_data = {
             'students_with_notes': serializer_with_notes.data,
             'students_without_notes': serializer_without_notes.data,
-            'debug_info': {
-                'total_students': len(student_ids),
-                'total_with_notes': len(students_with_notes_ids),
-                'total_without_notes': students_without_notes.count()
-            }
         }
 
         return Response(response_data, status=status.HTTP_200_OK)

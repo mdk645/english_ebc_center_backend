@@ -71,6 +71,16 @@ class InscrireEtudiantLanguageSerializer(serializers.ModelSerializer):
 #         return attrs
 
 
+class ResultsOfMatiereDataSerializer(serializers.ModelSerializer):
+    name=serializers.SerializerMethodField()
+    class Meta:
+        model = ResultsOfMatiere
+        fields = ['name' , 'id' ,'noteDevoir' , 'note_tp']
+
+    def get_firstName(self, obj):
+        etudiant = obj.idInscrireEtudiant.etudiant
+        return f"{etudiant.firstName} {etudiant.username}"
+
 class ResultsOfMatiereSerializer(serializers.ModelSerializer):
     class Meta:
         model = ResultsOfMatiere
