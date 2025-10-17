@@ -2334,13 +2334,13 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
             return Response({'data': 'Matiere Non Trouvée pour ce niveau'}, status=status.HTTP_404_NOT_FOUND)
         
         # Récupération de tous les étudiants de la classe
-        afficheAllStudent = LanguageLevelSeassonEtudiant.objects.filter(
+        all_students = LanguageLevelSeassonEtudiant.objects.filter(
             classOflearning=verifyClass.id, 
             seasson=session.id
         )
         
-        serializerStudentFromClass = LanguageLevelSeassonEtudiantDataIdSerializer(afficheAllStudent, many=True)
-        student_ids = [student['id'] for student in serializerStudentFromClass.data]
+        # Récupération des IDs des étudiants
+        student_ids = list(all_students.values_list('idInscrireEtudiant', flat=True))
         
         # Étudiants AVEC des notes pour cette matière
         students_with_notes = ResultsOfMatiere.objects.filter(
@@ -2349,13 +2349,22 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
             idInscrireEtudiant__in=student_ids
         )
         
+        # Récupération des IDs des étudiants qui ont des notes
+        students_with_notes_ids = list(students_with_notes.values_list('idInscrireEtudiant', flat=True))
+        
         # Étudiants SANS notes pour cette matière
-        students_without_notes = LanguageLevelSeassonEtudiant.objects.filter(
-            classOflearning=verifyClass.id,
-            seasson=session.id
+        # On utilise les IDs originaux et on exclut ceux qui ont des notes
+        students_without_notes = all_students.filter(
+            id__in=student_ids
         ).exclude(
-            id__in=students_with_notes.values_list('idInscrireEtudiant', flat=True)
+            id__in=students_with_notes_ids
         )
+        
+        # DEBUG: Vérification des IDs
+        print(f"Total étudiants: {len(student_ids)}")
+        print(f"IDs étudiants: {student_ids}")
+        print(f"IDs avec notes: {students_with_notes_ids}")
+        print(f"IDs sans notes: {list(students_without_notes.values_list('id', flat=True))}")
         
         # Sérialisation des résultats
         serializer_with_notes = ResultsOfMatiereSerializer(students_with_notes, many=True)
@@ -2365,6 +2374,11 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         response_data = {
             'students_with_notes': serializer_with_notes.data,
             'students_without_notes': serializer_without_notes.data,
+            'debug_info': {
+                'total_students': len(student_ids),
+                'total_with_notes': len(students_with_notes_ids),
+                'total_without_notes': students_without_notes.count()
+            }
         }
 
         return Response(response_data, status=status.HTTP_200_OK)
