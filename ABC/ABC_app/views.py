@@ -2521,7 +2521,7 @@ def trouverResultsMatiereView(request , codeMatier ,language , etudiantName , co
                
 
                 # trouveEtudiant=Etudiant.objects.filter(firstName=etudiantName).first()
-                idInscrire=InscrireEtudiantLanguage.objects.filter(etudiant__firstName=etudiantName , code=code , language=language , branch=branch.departement.branch.nameBranch).first()
+                idInscrire=InscrireEtudiantLanguage.objects.filter(etudiant__id=etudiantName , code=code , language=language , branch=branch.departement.branch.nameBranch).first()
                 foundNote= ResultsOfMatiere.objects.filter(idInscrireEtudiant=idInscrire.id , matiereLevel=levelMatiere.id ,seasson=session.id).all() 
                 print(foundNote)
                 serializerResutlsMatier=ResultsNoteIdSerializer(foundNote , many=True)
