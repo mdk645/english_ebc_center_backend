@@ -2625,7 +2625,7 @@ def updateNoteEtdView(request, pk):
     try:
         note_tp_value = result.note_tp  # valeur par défaut (ancienne)
 
-        note_tp_raw = request.data.get('note_tp')
+        note_tp_raw = request.data.get('noteTps')
         coef_tp_raw = request.data.get('coefTp')
         print(f"note_tp_raw: {note_tp_raw}, coef_tp_raw: {coef_tp_raw}")
 
