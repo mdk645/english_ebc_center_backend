@@ -2327,7 +2327,7 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         
         # Vérification du niveau de matière
         matiereLevel = MatiereLevel.objects.filter(
-            matiere=matiereExist.id, 
+            matiere=matiereExist.nameOfMatiere, 
             level=verifyClass.level.name
         ).first()
         if not matiereLevel:
