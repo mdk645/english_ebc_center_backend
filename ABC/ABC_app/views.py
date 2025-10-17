@@ -2371,9 +2371,9 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
             # 'total_with_notes': students_with_notes.count(),
             # 'total_without_notes': students_without_notes.count(),
             # 'total_students': len(student_ids),
-            'class': verifyClass.name,
+            # 'class': verifyClass.name,
             'matiere': matiere,
-            'session': session.name
+            # 'session': session.name
         }
         
         return Response(response_data, status=status.HTTP_200_OK)
