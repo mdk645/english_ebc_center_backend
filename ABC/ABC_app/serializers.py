@@ -73,9 +73,11 @@ class InscrireEtudiantLanguageSerializer(serializers.ModelSerializer):
 
 class ResultsOfMatiereDataSerializer(serializers.ModelSerializer):
     name=serializers.SerializerMethodField()
+    code=serializers.CharField(source='idInscrireEtudiant.code')
+    language=serializers.CharField(source='idInscrireEtudiant.language.name')
     class Meta:
         model = ResultsOfMatiere
-        fields = ['name' , 'id' ,'noteDevoir' , 'note_tp']
+        fields = ['name' , 'id' ,'noteDevoir' , 'note_tp' , 'code' , 'language']
 
     def get_name(self, obj):
         etudiant = obj.idInscrireEtudiant.etudiant
