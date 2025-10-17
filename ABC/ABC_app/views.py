@@ -2503,13 +2503,13 @@ def addNoteForMoreStudents(request):
                         raise ValueError(f"Aucune session active pour la classe {i['codeclass']}")
 
                     # Étudiant
-                    verifyStudent = Etudiant.objects.filter(firstName=i['firstName']).first()
+                    verifyStudent = Etudiant.objects.filter(id=i['firstName']).first()
                     if not verifyStudent:
                         raise ValueError(f"Étudiant introuvable: {i['firstName']}")
 
                     # Vérifier l'inscription
                     codeInscrire = InscrireEtudiantLanguage.objects.filter(
-                        etudiant__firstName=i['firstName'],
+                        etudiant=verifyStudent.id,
                         language=i['language'],
                         code=i['code'],
                         branch=branch.departement.branch
