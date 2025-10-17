@@ -2340,7 +2340,7 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         )
         
         # Récupération des IDs des étudiants
-        student_ids = list(all_students.values_list('idInscrireEtudiant', flat=True))
+        student_ids = list(all_students.values_list('idcodeInscrire', flat=True))
         
         # Étudiants AVEC des notes pour cette matière
         students_with_notes = ResultsOfMatiere.objects.filter(
