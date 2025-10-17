@@ -2354,10 +2354,16 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         
         # Étudiants SANS notes pour cette matière
         # On utilise les IDs originaux et on exclut ceux qui ont des notes
+        # students_without_notes= ResultsOfMatiere.objects.filter(
+        #     seasson=session.id,
+        #     matiereLevel=matiereLevel.id,
+        #     idInscrireEtudiant__in=
+        # )
+
         students_without_notes = all_students.filter(
             id__in=student_ids
         ).exclude(
-            id__in=students_with_notes_ids
+            idcodeInscrire__in=students_with_notes_ids
         )
         
         # DEBUG: Vérification des IDs
