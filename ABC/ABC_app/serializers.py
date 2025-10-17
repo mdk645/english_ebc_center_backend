@@ -138,7 +138,7 @@ class SerializerUpdateNote(serializers.ModelSerializer):
 
 class LanguageLevelSeassonEtudiantDataIdSerializer(serializers.ModelSerializer):
     
-    id=serializers.CharField(source='idcodeInscrire.etudiant.id')
+    id=serializers.CharField(source='idcodeInscrire.id')
    
     class Meta:
         model=LanguageLevelSeassonEtudiant

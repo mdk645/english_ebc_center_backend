@@ -2313,6 +2313,7 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
             return Response({'data': 'Class non trouvée'}, status=status.HTTP_404_NOT_FOUND)
         
         # Vérification de la session
+        
         session = Seasson.objects.filter(
             branch=verifyClass.departement.branch.nameBranch, 
             status=True
