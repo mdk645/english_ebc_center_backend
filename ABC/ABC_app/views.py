@@ -1736,7 +1736,7 @@ def addNoteEtudiant(request):
             
             # Vérification de l'étudiant
             etudiant = Etudiant.objects.filter(
-                firstName=data['name']
+                id=data['name']
             ).first()
             if not etudiant:
                 return Response(
