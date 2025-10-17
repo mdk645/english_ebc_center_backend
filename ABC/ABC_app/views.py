@@ -2313,7 +2313,6 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
             return Response({'data': 'Class non trouvée'}, status=status.HTTP_404_NOT_FOUND)
         
         # Vérification de la session
-        
         session = Seasson.objects.filter(
             branch=verifyClass.departement.branch.nameBranch, 
             status=True
@@ -2355,10 +2354,7 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
             classOflearning=verifyClass.id,
             seasson=session.id
         ).exclude(
-            id__in=ResultsOfMatiere.objects.filter(
-                seasson=session.id,
-                matiereLevel=matiereLevel.id
-            ).values_list('idInscrireEtudiant', flat=True)
+            id__in=students_with_notes.values_list('idInscrireEtudiant', flat=True)
         )
         
         # Sérialisation des résultats
@@ -2369,16 +2365,9 @@ def allStudenstHaveOrHavntNot(request, codeclass, matiere):
         response_data = {
             'students_with_notes': serializer_with_notes.data,
             'students_without_notes': serializer_without_notes.data,
-            # 'total_with_notes': students_with_notes.count(),
-            # 'total_without_notes': students_without_notes.count(),
-            # 'total_students': len(student_ids),
-            # 'class': verifyClass.name,
-            'matiere': matiere,
-            # 'session': session.name
         }
-        
+
         return Response(response_data, status=status.HTTP_200_OK)
-              
           
 from django.db import transaction
 
