@@ -36,7 +36,8 @@ DEBUG = False
 
 ALLOWED_HOSTS = [
        
-    'bakendrepo-production.up.railway.app'
+    'bakendrepo-production.up.railway.app' , 
+       'http://localhost:5173/'
 ]
 
 
