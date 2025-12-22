@@ -10625,24 +10625,40 @@ def getSeasonsWithInformatios(request):
 
 
 
-@api_view(['PATCH'])
+@api_view(['PATCH' , 'PUT'])
 @authentication_classes([JWTAuthentication])
 @permission_classes([IsAuthenticated, IsScolariteUserRole])
 def updateSeason(request, pk):
-    try:
-        season = Seasson.objects.get(pk=pk)
-    except Seasson.DoesNotExist:
-        return Response({'error': 'Saison non trouvée'}, status=404)
-    data=request.data
-    if season.status == True and data.get('status') == False:
-        season.status = False
-    elif season.status == False and data.get('status') == True:
-        existing_active = Seasson.objects.filter(status=True, branch=request.user.branch).exclude(pk=pk).first()
-        if existing_active:
-            return Response({'error': 'Il y a déjà une saison ouverte.'}, status=404)
-        season.status = True
-    season.save()
-    return Response({'message': 'Saison mise à jour avec succès'})
+    if request.method not in ['PATCH', 'PUT']:
+        return Response({'error': 'Méthode non autorisée'}, status=405)
+    elif   request.method == 'PATCH':
+        try:
+            season = Seasson.objects.get(pk=pk)
+        except Seasson.DoesNotExist:
+            return Response({'error': 'Saison non trouvée'}, status=404)
+        data=request.data
+        if season.status == True and data.get('status') == False:
+            season.status = False
+        elif season.status == False and data.get('status') == True:
+            existing_active = Seasson.objects.filter(status=True, branch=request.user.branch).exclude(pk=pk).first()
+            if existing_active:
+                return Response({'error': 'Il y a déjà une saison ouverte.'}, status=404)
+            season.status = True
+        season.save()
+        return Response({'message': 'Saison mise à jour avec succès'})
+    elif request.method == 'PUT':
+        try:
+            season = Seasson.objects.get(pk=pk)
+        except Seasson.DoesNotExist:
+            return Response({'error': 'Saison non trouvée'}, status=404)
+        data=request.data
+        season.name = data.get('name', season.name)
+        season.date_debut = data.get('debut', season.date_debut)
+        season.date_fin = data.get('fin', season.date_fin)
+        season.save()
+        return Response({'message': 'Saison mise à jour avec succès'})
+
+
 
 
 
