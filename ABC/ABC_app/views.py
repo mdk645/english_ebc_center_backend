@@ -10631,7 +10631,8 @@ def getSeasonsWithInformatios(request):
 def updateSeason(request, pk):
     if request.method not in ['PATCH', 'PUT']:
         return Response({'error': 'Méthode non autorisée'}, status=405)
-    elif   request.method == 'PATCH':
+    
+    elif request.method == 'PATCH':
         try:
             season = Seasson.objects.get(pk=pk)
         except Seasson.DoesNotExist:
@@ -10646,16 +10647,23 @@ def updateSeason(request, pk):
             season.status = True
         season.save()
         return Response({'message': 'Saison mise à jour avec succès'})
+    
     elif request.method == 'PUT':
         try:
             season = Seasson.objects.get(pk=pk)
         except Seasson.DoesNotExist:
             return Response({'error': 'Saison non trouvée'}, status=404)
-        data=request.data
-        season.name = data.get('name', season.name)
-        season.date_debut = data.get('debut', season.date_debut)
-        season.date_fin = data.get('fin', season.date_fin)
-        season.save()
+        ser= SeassonSerializers(season , data=request.data , partial=True)
+        # print(season)
+        # print(request.data)
+        if not ser.is_valid():
+            return Response({'error': 'Erreur dans les données de saison.', 'details': ser.errors}, status=400)
+        ser.save()
+        # data=request.data
+        # season.name = data.get('name')
+        # season.date_debut = data.get('debut')
+        # season.date_fin = data.get('fin', season.date_fin)
+        # season.save()
         return Response({'message': 'Saison mise à jour avec succès'})
 
 
