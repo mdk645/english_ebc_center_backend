@@ -8480,7 +8480,8 @@ def compute_tasks(level_obj, student, matiereFussioner):
             for i in items:
                 for j in student['matiers']:
                     if i.matiere.nameOfMatiere == j['matiere']:
-                        note += j['note'] * i.pourcentage
+                        note += j['note']
+                        # note += j['note'] * i.pourcentage
 
                         if i.isPresent and j['note'] <= 0:
                             invalid_fusion = True  # ❗️matière obligatoire non validée
