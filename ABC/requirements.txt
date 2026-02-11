@@ -9,6 +9,8 @@ gunicorn
 python-dotenv
 cloudinary
 django-cloudinary-storage
+cryptography>=41.0.0
+
 
 
 
